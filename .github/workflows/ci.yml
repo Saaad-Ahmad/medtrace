@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Each job only runs its steps once that part of the project exists,
+# so CI is green from day one and starts checking as soon as files appear.
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install Foundry
+        if: ${{ hashFiles('contracts/foundry.toml') != '' }}
+        uses: foundry-rs/foundry-toolchain@v1
+      - name: Format check
+        if: ${{ hashFiles('contracts/foundry.toml') != '' }}
+        working-directory: contracts
+        run: forge fmt --check
+      - name: Build
+        if: ${{ hashFiles('contracts/foundry.toml') != '' }}
+        working-directory: contracts
+        run: forge build
+      - name: Test
+        if: ${{ hashFiles('contracts/foundry.toml') != '' }}
+        working-directory: contracts
+        run: forge test -vvv
+
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node
+        if: ${{ hashFiles('backend/package.json') != '' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Install
+        if: ${{ hashFiles('backend/package.json') != '' }}
+        run: npm ci
+      - name: Lint
+        if: ${{ hashFiles('backend/package.json') != '' }}
+        run: npm run lint --workspace backend --if-present
+      - name: Type check
+        if: ${{ hashFiles('backend/package.json') != '' }}
+        run: npm run typecheck --workspace backend --if-present
+      - name: Test
+        if: ${{ hashFiles('backend/package.json') != '' }}
+        run: npm test --workspace backend --if-present
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node
+        if: ${{ hashFiles('frontend/package.json') != '' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Install
+        if: ${{ hashFiles('frontend/package.json') != '' }}
+        run: npm ci
+      - name: Lint
+        if: ${{ hashFiles('frontend/package.json') != '' }}
+        run: npm run lint --workspace frontend --if-present
+      - name: Type check
+        if: ${{ hashFiles('frontend/package.json') != '' }}
+        run: npm run typecheck --workspace frontend --if-present
+      - name: Build
+        if: ${{ hashFiles('frontend/package.json') != '' }}
+        run: npm run build --workspace frontend --if-present

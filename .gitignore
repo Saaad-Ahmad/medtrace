@@ -1,0 +1,22 @@
+# dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+*.log
+
+# secrets: NEVER commit these
+.env
+.env.*
+!.env.example
+
+# Foundry (contracts)
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+
+# editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
